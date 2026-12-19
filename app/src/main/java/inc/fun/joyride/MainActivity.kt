@@ -337,7 +337,7 @@ class MainActivity : ComponentActivity() {
             startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)))
             accessStep = AccessStep.RETRY
         } catch (_: ActivityNotFoundException) {
-            Toast.makeText(this, "Touch and hold Tometo, then tap App info.", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, "Touch and hold MT, then tap App info.", Toast.LENGTH_LONG).show()
         }
     }
 
@@ -484,8 +484,8 @@ class MainActivity : ComponentActivity() {
                 startForegroundService(Intent(this, SkydiveForeground::class.java)
                     .putExtra("projection", data).putExtra("task", ""))
             } catch (e: RuntimeException) {
-                android.util.Log.w("Tometo", "Could not start session: " + e.javaClass.simpleName)
-                message = "Could not start screen sharing. Return to Tometo and try again."
+                android.util.Log.w("MT", "Could not start session: " + e.javaClass.simpleName)
+                message = "Could not start screen sharing. Return to MT and try again."
             }
         } else if (result != RESULT_OK || data == null) {
             message = "Screen sharing was cancelled. Tap Start to try again."

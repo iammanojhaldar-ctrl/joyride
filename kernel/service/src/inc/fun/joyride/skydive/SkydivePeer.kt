@@ -53,6 +53,7 @@ internal class SkydivePeer(private val owner: SkydiveForeground, private val tas
     private var video: VideoSource? = null
     private var track: VideoTrack? = null
     private var audio: AudioSource? = null
+    @Volatile private var heardSound = false
     private var mic: AudioTrack? = null
     private var texture: SurfaceTextureHelper? = null
     private var capture: ScreenCapturerAndroid? = null
@@ -116,6 +117,19 @@ internal class SkydivePeer(private val owner: SkydiveForeground, private val tas
                 val builder = PeerConnectionFactory.builder().setVideoEncoderFactory(encoder)
                     .setVideoDecoderFactory(HardwareVideoDecoderFactory(context))
                 val device = if (voice) JavaAudioDeviceModule.builder(owner.applicationContext)
+                    .setSamplesReadyCallback { samples ->
+                        // Check only the initial PCM signal. Do not retain samples.
+                        if (live && !closed && !heardSound &&
+                            samples.audioFormat == android.media.AudioFormat.ENCODING_PCM_16BIT) {
+                            val bytes = samples.data
+                            for (i in 1 until bytes.size step 2) {
+                                if (bytes[i].toInt() !in -1..0) {
+                                    heardSound = true
+                                    break
+                                }
+                            }
+                        }
+                    }
                     .setAudioRecordErrorCallback(object : JavaAudioDeviceModule.AudioRecordErrorCallback {
                         override fun onWebRtcAudioRecordInitError(errorMessage: String) =
                             finish("Microphone unavailable. Check microphone access.")
@@ -233,9 +247,33 @@ internal class SkydivePeer(private val owner: SkydiveForeground, private val tas
                         return@launch
                     }
                 }
-                main.post { if (!closed) owner.connected(voice) }
+                main.post {
+                    if (!closed) {
+                        owner.connected(voice)
+                        if (voice) checkInputs(1)
+                    }
+                }
             } catch (_: Exception) { finish("Screen capture failed") }
         }
+    }
+
+    // A projection dialog may still have focus on the first observation.
+    private fun checkInputs(attempt: Int) {
+        main.postDelayed({
+            if (!closed && live) {
+                if (!owner.hasPicture()) owner.observe()
+                if (attempt < 12 && (!heardSound || !owner.hasPicture())) {
+                    checkInputs(attempt + 1)
+                } else {
+                    val hint = when {
+                        !owner.hasPicture() -> "No screen frames. Unlock your phone and open Calculator."
+                        !heardSound -> "No sound detected. Speak closer or check microphone access."
+                        else -> null
+                    }
+                    if (hint != null) android.widget.Toast.makeText(owner, hint, android.widget.Toast.LENGTH_LONG).show()
+                }
+            }
+        }, 1000L)
     }
 
     override fun close() {

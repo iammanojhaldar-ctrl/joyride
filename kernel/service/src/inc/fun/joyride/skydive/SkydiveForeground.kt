@@ -100,6 +100,8 @@ class SkydiveForeground : android.app.Service() {
         if (::screen.isInitialized) observe()
     }
 
+    fun hasPicture(): Boolean = count > 0
+
     fun observe() {
         if (active !== this) return
         val bounds = ax.getSystemService(WindowManager::class.java)!!.maximumWindowMetrics.bounds

@@ -1,5 +1,5 @@
 <resources>
     <!-- Distinguish the two services when testing alongside a release install. -->
-    <string name="app_name" translatable="false">Tometo 🍅</string>
-    <string name="controls_name" translatable="false">Tometo Controls</string>
+    <string name="app_name" translatable="false">MT</string>
+    <string name="controls_name" translatable="false">MT Controls</string>
 </resources>

@@ -11,8 +11,8 @@ android {
         applicationId = "io.github.iammanojhaldar.tometo"
         minSdk = 33
         targetSdk = 37
-        versionCode = 28
-        versionName = "1.0.0-alpha02"
+        versionCode = 29
+        versionName = "1.0.0-alpha03"
         ndk { abiFilters += "arm64-v8a" }
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
