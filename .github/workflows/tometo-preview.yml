@@ -30,14 +30,19 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: '24'
-      - uses: android-actions/setup-android@v3
-        with:
-          packages: platform-tools
-      - name: Install SDK
-        run: |
-          sdkmanager --install 'platforms;android-37' 'build-tools;37.0.0'
       - name: Run protocol tests
         run: node --test tests/*.test.mjs
+      - name: Check installed Android tools and provision missing packages
+        run: |
+          ls "$ANDROID_HOME/platforms" "$ANDROID_HOME/build-tools"
+          SDK="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          "$SDK" --list | grep -E 'platforms;android-37|build-tools;37' || true
+          if ! test -f "$ANDROID_HOME/platforms/android-37/android.jar" && ! test -f "$ANDROID_HOME/platforms/android-37.0/android.jar"; then
+            "$SDK" --install 'platforms;android-37' || "$SDK" --install 'platforms;android-37.0'
+          fi
+          if ! test -x "$ANDROID_HOME/build-tools/37.0.0/apksigner"; then
+            "$SDK" --install 'build-tools;37.0.0'
+          fi
       - name: Run unit tests, lint and build preview
         run: bash ./gradlew --no-daemon testDebugUnitTest lintDebug assembleDebug
       - name: Verify APK and create checksum
