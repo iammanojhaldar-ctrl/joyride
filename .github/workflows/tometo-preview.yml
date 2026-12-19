@@ -48,10 +48,10 @@ jobs:
       - name: Verify APK and create checksum
         run: |
           mkdir -p preview
-          cp app/build/outputs/apk/debug/app-debug.apk preview/Tometo-1.0.0-alpha01-preview.apk
-          "$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --verbose preview/Tometo-1.0.0-alpha01-preview.apk
+          cp app/build/outputs/apk/debug/app-debug.apk preview/Tometo-1.0.0-alpha02-preview.apk
+          "$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --verbose preview/Tometo-1.0.0-alpha02-preview.apk
           cd preview
-          sha256sum Tometo-1.0.0-alpha01-preview.apk > Tometo-1.0.0-alpha01-preview.apk.sha256
+          sha256sum Tometo-1.0.0-alpha02-preview.apk > Tometo-1.0.0-alpha02-preview.apk.sha256
       - uses: actions/upload-artifact@v4
         with:
           name: Tometo-Android-Preview
