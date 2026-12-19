@@ -24,13 +24,22 @@ class SkydiveWindows : AccessibilityService() {
         StartWidget.refresh(this)
         MainActivity.update()
     }
-    override fun onUnbind(intent: Intent): Boolean {
+    private fun disconnect() {
         dismissEndAlert()
         binding = null
+        // A destroyed old service must not clear a newer connection or session.
+        if (instance !== this) return
         instance = null
         SkydiveForeground.active?.end()
         MainActivity.update()
+    }
+    override fun onUnbind(intent: Intent): Boolean {
+        disconnect()
         return super.onUnbind(intent)
+    }
+    override fun onDestroy() {
+        disconnect()
+        super.onDestroy()
     }
     override fun onInterrupt() { SkydiveForeground.active?.end() }
     override fun onAccessibilityEvent(event: AccessibilityEvent) {

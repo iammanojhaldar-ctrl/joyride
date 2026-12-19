@@ -1,6 +1,6 @@
-# <img src="docs/icon.svg" width="40" height="40" align="absmiddle" alt=""> Joyride
+# Tometo
 
-An experimental port of OpenAI's Skydive to Android. **[Install Here](https://github.com/fundotinc/joyride/releases/latest)**
+Tometo is an independent MIT-licensed fork of [Joyride](https://github.com/fundotinc/joyride), an experimental Android client for OpenAI Skydive. This preview adapts the branding and improves recovery from slow Android Accessibility service binding. It is not affiliated with OpenAI. No Tometo APK has been released or device-tested yet.
 
 Joyride requires access to OpenAI’s Skydive, which is currently available to **ChatGPT Pro** users in supported regions outside the EU, Switzerland and the UK. See the [OpenAI announcement](https://openai.com/index/meet-skydive/) for full eligibility criteria.
 
@@ -10,16 +10,16 @@ You’ll also need an ARM64 phone running **Android 13 or later**.
 
 https://github.com/user-attachments/assets/b813320c-8d24-4f45-96f4-c1636f3f0c61
 
-[Install the latest APK](https://github.com/fundotinc/joyride/releases/latest)
+[Original Joyride releases (not Tometo APKs)](https://github.com/fundotinc/joyride/releases/latest)
 
 ## How to use
 
 1. Unpack the Joyride package.
 2. Sign in with ChatGPT.
-3. Tap **Enable app access**, then turn on [**Joyride Controls**](docs/controls.jpg) in Android’s Accessibility settings.
+3. Tap **Enable app access**, then turn on [**Tometo Controls**](docs/controls.jpg) in Android’s Accessibility settings.
 4. Tap **Start**.
 
-On Samsung Galaxy, go to **Accessibility → Installed apps → Joyride Controls** and turn on the top switch.
+On Samsung Galaxy, go to **Accessibility → Installed apps → Tometo Controls** and turn on the top switch.
 
 To launch from Quick Settings, open the **•••** menu, choose **Add to Quick Settings**, and confirm. Tap the Joyride tile to start a session. When it shows **Active**, tap it again to stop sharing.
 
@@ -32,7 +32,7 @@ During a session, Joyride shares your screen and microphone audio with OpenAI. R
 Use JDK 21, Android SDK 37, Build Tools 37.0.0 or 36.0.0, and Node 24+. Set `JAVA_HOME` and `ANDROID_HOME`.
 
 For a debug build, run `./gradlew assembleDebug` and install `app/build/outputs/apk/debug/app-debug.apk`.
-Look for **Joyride Dev** and **Joyride Controls (Dev)** when testing alongside the release app.
+Look for **Tometo Dev** and **Tometo Controls (Dev)** when testing alongside the release app.
 
 ```sh
 ./gradlew testDebugUnitTest lintRelease
@@ -44,10 +44,10 @@ The [device benchmark](docs/benchmark.md) runs locally without a ChatGPT account
 
 ## Release
 
-Bump `versionCode` and `versionName` in `app/build.gradle.kts`. Point `SKYDROID_KEY_DIR` (default `~/.local/share/skydroid`) at the original `release.p12` (alias `skydroid`) and its one-line `password` file.
+Bump `versionCode` and `versionName` in `app/build.gradle.kts`. Create a new signing key for Tometo and keep it private; never reuse the upstream developer’s signing key. The inherited release script expects its own local signing configuration (`SKYDROID_KEY_DIR`, `release.p12`, alias `skydroid`, and a separate password file).
 
 Run `./scripts/release.sh` to test, sign, and verify. Attach `joyride.apk` and `joyride.apk.sha256` from `app/build/outputs/apk/release/` to a private GitHub Release.
 
 ---
 
-[MIT License](LICENSE). Made by [fun.inc](https://fun.inc/). Not affiliated with OpenAI.
+[MIT License](LICENSE). Original Joyride made by [fun.inc](https://fun.inc/). Not affiliated with OpenAI.

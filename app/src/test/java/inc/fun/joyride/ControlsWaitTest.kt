@@ -20,6 +20,13 @@ class ControlsWaitTest {
         assertEquals(IDLE, restored.advance(500, connected = true, enabled = true))
     }
 
+    @Test fun slowOemRebindCanFinishAfterOriginalFiveSecondTimeout() {
+        assertEquals(15_100L, wait.deadline)
+        assertEquals(WAIT, wait.advance(5_101, connected = false, enabled = true))
+        assertEquals(READY, wait.advance(12_000, connected = true, enabled = true))
+        assertEquals(IDLE, wait.advance(12_001, connected = true, enabled = true))
+    }
+
     @Test fun disabledServiceNeedsSetupEvenIfItWasPreviouslyEnabled() {
         assertEquals(WAIT, wait.advance(100, connected = false, enabled = true))
         assertEquals(ENABLE, wait.advance(110, connected = false, enabled = false))

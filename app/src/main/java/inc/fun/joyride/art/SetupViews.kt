@@ -395,10 +395,15 @@ private class SkydiveAccessView(context: Context, switch: () -> Unit) :
     }
 
     fun show(signing: Boolean, finishing: Boolean, canResume: Boolean, error: String?) {
-        title.setText(if (signing) R.string.switch_account else R.string.skydive_access_title)
+        title.setText(when {
+            signing -> R.string.switch_account
+            !error.isNullOrEmpty() -> R.string.sign_in_failed_title
+            else -> R.string.skydive_access_title
+        })
         detail.text = when {
             signing && !finishing -> "Finish sign-in in your browser, then return here."
-            signing || !error.isNullOrEmpty() -> error
+            signing && finishing -> "Finishing sign-in…"
+            !error.isNullOrEmpty() -> error
             else -> context.getText(R.string.skydive_access_detail)
         }
         detail.visibility = if (detail.text.isEmpty()) GONE else VISIBLE
@@ -408,7 +413,7 @@ private class SkydiveAccessView(context: Context, switch: () -> Unit) :
             canResume -> "Continue sign-in"
             else -> "Opening sign-in…"
         }
-        action.isEnabled = !signing || canResume
+        action.isEnabled = !signing || (canResume && !finishing)
         action.alpha = if (action.isEnabled) 1f else .6f
     }
 }

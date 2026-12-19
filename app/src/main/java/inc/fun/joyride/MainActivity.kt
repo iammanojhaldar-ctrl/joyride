@@ -221,7 +221,8 @@ class MainActivity : ComponentActivity() {
                     main.removeCallbacks(reconnectTimeout)
                     when (controlsWait.advance(SystemClock.uptimeMillis(), connected, controlsEnabled)) {
                         ControlsWait.Result.ENABLE -> return show(Page.ACCESS)
-                        ControlsWait.Result.WAIT -> main.postAtTime(reconnectTimeout, controlsWait.deadline)
+                        ControlsWait.Result.WAIT -> main.postAtTime(reconnectTimeout,
+                            minOf(controlsWait.deadline, SystemClock.uptimeMillis() + 500L))
                         ControlsWait.Result.READY -> requestVoicePermissions()
                         ControlsWait.Result.TIMEOUT -> {
                             pendingStart = false
@@ -336,7 +337,7 @@ class MainActivity : ComponentActivity() {
             startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)))
             accessStep = AccessStep.RETRY
         } catch (_: ActivityNotFoundException) {
-            Toast.makeText(this, "Touch and hold Joyride, then tap App info.", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, "Touch and hold Tometo, then tap App info.", Toast.LENGTH_LONG).show()
         }
     }
 
@@ -479,8 +480,15 @@ class MainActivity : ComponentActivity() {
         pendingStart = false
         if (result == RESULT_OK && data != null && login.signedIn && !live) {
             if (!connected) message = getString(R.string.controls_timeout)
-            else startForegroundService(Intent(this, SkydiveForeground::class.java)
-                .putExtra("projection", data).putExtra("task", ""))
+            else try {
+                startForegroundService(Intent(this, SkydiveForeground::class.java)
+                    .putExtra("projection", data).putExtra("task", ""))
+            } catch (e: RuntimeException) {
+                android.util.Log.w("Tometo", "Could not start session: " + e.javaClass.simpleName)
+                message = "Could not start screen sharing. Return to Tometo and try again."
+            }
+        } else if (result != RESULT_OK || data == null) {
+            message = "Screen sharing was cancelled. Tap Start to try again."
         }
         refresh()
     }
@@ -516,6 +524,7 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
+        main.removeCallbacks(reconnectTimeout)
         dialog?.dismiss()
         super.onDestroy()
     }
